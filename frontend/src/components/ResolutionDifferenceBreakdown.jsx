@@ -78,12 +78,9 @@ export const getResolutionBonusProgress = (managed, technicians, tiers = DEFAULT
       ? resolvedCases - Math.ceil(total * Number(topTier.min) / 100)
       : 0;
 
-  // Los casos nuevos aumentan tanto el numerador como el denominador:
-  // (resueltos + x) / (gestionados + x) >= objetivo.
-  const targetRate = progressTarget ? Number(progressTarget.min) / 100 : null;
-  const casesNeeded = targetRate !== null && targetRate < 1
-    ? Math.max(0, Math.ceil((targetRate * total - resolvedCases) / (1 - targetRate)))
-    : 0;
+  // Margen directo del escalón: casos resueltos actuales menos el mínimo
+  // exigido sobre el total gestionado actual. No proyecta casos futuros.
+  const casesNeeded = Math.max(0, Math.abs(Math.min(0, difference)));
 
   return {
     currentBonus,
