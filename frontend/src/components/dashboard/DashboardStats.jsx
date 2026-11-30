@@ -75,10 +75,17 @@ function DashboardStats({
   const [breakSeconds, setBreakSeconds] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(breakStorageKey) || '{}');
-      const elapsed = Number(saved.seconds) || 0;
+      return Number(saved.seconds) || 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [breakElapsed, setBreakElapsed] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(breakStorageKey) || '{}');
       return saved.runningSince
-        ? elapsed + Math.max(0, Math.floor((Date.now() - saved.runningSince) / 1000))
-        : elapsed;
+        ? Math.max(0, Math.floor((Date.now() - saved.runningSince) / 1000))
+        : 0;
     } catch {
       return 0;
     }
@@ -102,10 +109,7 @@ function DashboardStats({
   useEffect(() => {
     if (!isBreakRunning || !breakStartedAt) return undefined;
     const interval = setInterval(() => {
-      setBreakSeconds(prev => {
-        const base = Number(prev) || 0;
-        return base;
-      });
+      setBreakElapsed(prev => prev + 1);
     }, 1000);
     return () => clearInterval(interval);
   }, [isBreakRunning, breakStartedAt]);
@@ -118,19 +122,17 @@ function DashboardStats({
     localStorage.setItem(breakStorageKey, JSON.stringify(value));
   }, [breakSeconds, isBreakRunning, breakStartedAt, breakStorageKey]);
 
-  const displayedBreakSeconds = breakSeconds + (
-    isBreakRunning && breakStartedAt
-      ? Math.max(0, Math.floor((Date.now() - breakStartedAt) / 1000))
-      : 0
-  );
+  const displayedBreakSeconds = breakSeconds + (isBreakRunning ? breakElapsed : 0);
 
   const toggleBreakTimer = () => {
     if (isBreakRunning) {
       const elapsed = breakStartedAt ? Math.max(0, Math.floor((Date.now() - breakStartedAt) / 1000)) : 0;
       setBreakSeconds(prev => prev + elapsed);
+      setBreakElapsed(0);
       setIsBreakRunning(false);
       setBreakStartedAt(null);
     } else {
+      setBreakElapsed(0);
       setBreakStartedAt(Date.now());
       setIsBreakRunning(true);
     }
@@ -138,6 +140,7 @@ function DashboardStats({
 
   const saveBreakTime = (total) => {
     setBreakSeconds(Math.max(0, Number(total) || 0));
+    setBreakElapsed(0);
     setBreakStartedAt(isBreakRunning ? Date.now() : null);
     setShowEditBreakModal(false);
   };
@@ -456,7 +459,7 @@ function DashboardStats({
             Casos derivados · No cuentan como cierre
           </div>
         </div>
-        <div className="metric-card break-metric-card">
+        <div className="metric-card break-metric-card" style={{ gridColumn: '1' }}>
           <span className="metric-label">Break</span>
           <div className="metric-value medium" style={{ fontVariantNumeric: 'tabular-nums' }}>
             {formatTime(displayedBreakSeconds)}
