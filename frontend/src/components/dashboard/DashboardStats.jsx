@@ -459,7 +459,13 @@ function DashboardStats({
             Casos derivados · No cuentan como cierre
           </div>
         </div>
-        <div className="metric-card break-metric-card" style={{ gridColumn: '4', padding: '12px 14px' }}>
+        <div className="metric-card">
+          <span className="metric-label">% Resolución Real</span>
+          <div className={`metric-value medium ${getStatusClass(stats.resolutionRate, standards.RESOLUTION_GREEN, standards.RESOLUTION_YELLOW)}`}>
+            {stats.resolutionRate}%
+          </div>
+        </div>
+        <div className="metric-card break-metric-card" style={{ padding: '12px 14px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'flex-start', gap: '8px', height: '100%' }}>
             <div style={{ minWidth: 0, width: '100%' }}>
               <span className="metric-label">Break</span>
@@ -489,12 +495,6 @@ function DashboardStats({
                 <SquarePen size={15} strokeWidth={2} />
               </button>
             </div>
-          </div>
-        </div>
-        <div className="metric-card">
-          <span className="metric-label">% Resolución Real</span>
-          <div className={`metric-value medium ${getStatusClass(stats.resolutionRate, standards.RESOLUTION_GREEN, standards.RESOLUTION_YELLOW)}`}>
-            {stats.resolutionRate}%
           </div>
         </div>
       </div>
