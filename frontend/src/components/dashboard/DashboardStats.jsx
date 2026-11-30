@@ -459,9 +459,9 @@ function DashboardStats({
             Casos derivados · No cuentan como cierre
           </div>
         </div>
-        <div className="metric-card break-metric-card" style={{ gridColumn: '2', padding: '12px 14px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', height: '100%' }}>
-            <div style={{ minWidth: 0 }}>
+        <div className="metric-card break-metric-card" style={{ gridColumn: '4', padding: '12px 14px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'flex-start', gap: '8px', height: '100%' }}>
+            <div style={{ minWidth: 0, width: '100%' }}>
               <span className="metric-label">Break</span>
               <div className="metric-value medium" style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                 {formatTime(displayedBreakSeconds)}
