@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import ResolutionDifferenceBreakdown from '../ResolutionDifferenceBreakdown';
-import { SquarePen, Save, Zap, Check, AlertTriangle, X, Download } from 'lucide-react';
+import { SquarePen, Save, Zap, Check, AlertTriangle, X, Download, Play } from 'lucide-react';
+import EditTimeModal from './modals/EditTimeModal';
 import { formatTmoMin, formatTime, getTodayDateStr } from '../../utils/formatters';
 
 // --- ALGORITMOS DE RECUPERACIÓN EXACTA PARA LLEGAR A 0 / OBJETIVO ---
@@ -68,6 +69,78 @@ function DashboardStats({
   const totalTodayBonus = calculateRecordBonus(stats.managedPerHour, stats.resolutionRate);
   const gxhBonus = getGxHBonus(stats.managedPerHour);
   const resoBonus = getResolucionBonus(stats.resolutionRate);
+
+  // Contador de Break independiente, aislado por usuario y fecha.
+  const breakStorageKey = `break_timer_${user?.isDemo ? 'demo' : 'user'}_${user?.id || 'anonymous'}_${getTodayDateStr()}`;
+  const [breakSeconds, setBreakSeconds] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(breakStorageKey) || '{}');
+      const elapsed = Number(saved.seconds) || 0;
+      return saved.runningSince
+        ? elapsed + Math.max(0, Math.floor((Date.now() - saved.runningSince) / 1000))
+        : elapsed;
+    } catch {
+      return 0;
+    }
+  });
+  const [isBreakRunning, setIsBreakRunning] = useState(() => {
+    try {
+      return Boolean(JSON.parse(localStorage.getItem(breakStorageKey) || '{}').runningSince);
+    } catch {
+      return false;
+    }
+  });
+  const [breakStartedAt, setBreakStartedAt] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(breakStorageKey) || '{}').runningSince || null;
+    } catch {
+      return null;
+    }
+  });
+  const [showEditBreakModal, setShowEditBreakModal] = useState(false);
+
+  useEffect(() => {
+    if (!isBreakRunning || !breakStartedAt) return undefined;
+    const interval = setInterval(() => {
+      setBreakSeconds(prev => {
+        const base = Number(prev) || 0;
+        return base;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isBreakRunning, breakStartedAt]);
+
+  useEffect(() => {
+    const value = {
+      seconds: breakSeconds,
+      runningSince: isBreakRunning ? breakStartedAt : null
+    };
+    localStorage.setItem(breakStorageKey, JSON.stringify(value));
+  }, [breakSeconds, isBreakRunning, breakStartedAt, breakStorageKey]);
+
+  const displayedBreakSeconds = breakSeconds + (
+    isBreakRunning && breakStartedAt
+      ? Math.max(0, Math.floor((Date.now() - breakStartedAt) / 1000))
+      : 0
+  );
+
+  const toggleBreakTimer = () => {
+    if (isBreakRunning) {
+      const elapsed = breakStartedAt ? Math.max(0, Math.floor((Date.now() - breakStartedAt) / 1000)) : 0;
+      setBreakSeconds(prev => prev + elapsed);
+      setIsBreakRunning(false);
+      setBreakStartedAt(null);
+    } else {
+      setBreakStartedAt(Date.now());
+      setIsBreakRunning(true);
+    }
+  };
+
+  const saveBreakTime = (total) => {
+    setBreakSeconds(Math.max(0, Number(total) || 0));
+    setBreakStartedAt(isBreakRunning ? Date.now() : null);
+    setShowEditBreakModal(false);
+  };
 
   // --- Manejador de descarga del reporte diario en CSV ---
   const handleDownloadCSV = () => {
@@ -383,6 +456,34 @@ function DashboardStats({
             Casos derivados · No cuentan como cierre
           </div>
         </div>
+        <div className="metric-card break-metric-card">
+          <span className="metric-label">Break</span>
+          <div className="metric-value medium" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {formatTime(displayedBreakSeconds)}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px' }}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={toggleBreakTimer}
+              title={isBreakRunning ? 'Detener Break' : 'Iniciar Break'}
+              aria-label={isBreakRunning ? 'Detener Break' : 'Iniciar Break'}
+              style={{ minHeight: '32px', padding: '6px 10px', flex: 1, justifyContent: 'center' }}
+            >
+              {isBreakRunning ? <><span>Detener</span></> : <><Play size={14} strokeWidth={2.5} /><span>Iniciar</span></>}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setShowEditBreakModal(true)}
+              title="Editar tiempo de Break"
+              aria-label="Editar tiempo de Break"
+              style={{ minHeight: '32px', width: '36px', padding: '6px', justifyContent: 'center' }}
+            >
+              <SquarePen size={15} strokeWidth={2} />
+            </button>
+          </div>
+        </div>
         <div className="metric-card">
           <span className="metric-label">% Resolución Real</span>
           <div className={`metric-value medium ${getStatusClass(stats.resolutionRate, standards.RESOLUTION_GREEN, standards.RESOLUTION_YELLOW)}`}>
@@ -390,6 +491,13 @@ function DashboardStats({
           </div>
         </div>
       </div>
+
+      <EditTimeModal
+        show={showEditBreakModal}
+        onClose={() => setShowEditBreakModal(false)}
+        timerSeconds={displayedBreakSeconds}
+        onSave={saveBreakTime}
+      />
 
       <div className="accum-section">
         <div className="metric-card accum-card">
