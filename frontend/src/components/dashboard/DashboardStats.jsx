@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import ResolutionDifferenceBreakdown from '../ResolutionDifferenceBreakdown';
-import { SquarePen, Save, Zap, Check, AlertTriangle, X, Download, Play } from 'lucide-react';
+import { SquarePen, Save, Zap, Check, AlertTriangle, X, Download, Play, Pause } from 'lucide-react';
 import EditTimeModal from './modals/EditTimeModal';
 import { formatTmoMin, formatTime, getTodayDateStr } from '../../utils/formatters';
 
@@ -459,32 +459,36 @@ function DashboardStats({
             Casos derivados · No cuentan como cierre
           </div>
         </div>
-        <div className="metric-card break-metric-card" style={{ gridColumn: '1' }}>
-          <span className="metric-label">Break</span>
-          <div className="metric-value medium" style={{ fontVariantNumeric: 'tabular-nums' }}>
-            {formatTime(displayedBreakSeconds)}
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px' }}>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={toggleBreakTimer}
-              title={isBreakRunning ? 'Detener Break' : 'Iniciar Break'}
-              aria-label={isBreakRunning ? 'Detener Break' : 'Iniciar Break'}
-              style={{ minHeight: '32px', padding: '6px 10px', flex: 1, justifyContent: 'center' }}
-            >
-              {isBreakRunning ? <><span>Detener</span></> : <><Play size={14} strokeWidth={2.5} /><span>Iniciar</span></>}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setShowEditBreakModal(true)}
-              title="Editar tiempo de Break"
-              aria-label="Editar tiempo de Break"
-              style={{ minHeight: '32px', width: '36px', padding: '6px', justifyContent: 'center' }}
-            >
-              <SquarePen size={15} strokeWidth={2} />
-            </button>
+        <div className="metric-card break-metric-card" style={{ gridColumn: '2', padding: '12px 14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', height: '100%' }}>
+            <div style={{ minWidth: 0 }}>
+              <span className="metric-label">Break</span>
+              <div className="metric-value medium" style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                {formatTime(displayedBreakSeconds)}
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={toggleBreakTimer}
+                title={isBreakRunning ? 'Detener Break' : 'Iniciar Break'}
+                aria-label={isBreakRunning ? 'Detener Break' : 'Iniciar Break'}
+                style={{ minHeight: '32px', width: '34px', height: '32px', padding: '0', justifyContent: 'center' }}
+              >
+                {isBreakRunning ? <Pause size={15} strokeWidth={2.5} /> : <Play size={15} strokeWidth={2.5} />}
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setShowEditBreakModal(true)}
+                title="Editar tiempo de Break"
+                aria-label="Editar tiempo de Break"
+                style={{ minHeight: '32px', width: '34px', height: '32px', padding: '0', justifyContent: 'center' }}
+              >
+                <SquarePen size={15} strokeWidth={2} />
+              </button>
+            </div>
           </div>
         </div>
         <div className="metric-card">
