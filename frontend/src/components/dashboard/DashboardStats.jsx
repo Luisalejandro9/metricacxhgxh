@@ -108,10 +108,21 @@ function DashboardStats({
 
   useEffect(() => {
     if (!isBreakRunning || !breakStartedAt) return undefined;
-    const interval = setInterval(() => {
-      setBreakElapsed(prev => prev + 1);
-    }, 1000);
-    return () => clearInterval(interval);
+
+    // Calcular desde la marca de tiempo real evita perder segundos
+    // cuando el navegador limita setInterval en pestañas en segundo plano.
+    const syncBreakElapsed = () => {
+      setBreakElapsed(Math.max(0, Math.floor((Date.now() - breakStartedAt) / 1000)));
+    };
+
+    syncBreakElapsed();
+    const interval = setInterval(syncBreakElapsed, 500);
+    document.addEventListener('visibilitychange', syncBreakElapsed);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', syncBreakElapsed);
+    };
   }, [isBreakRunning, breakStartedAt]);
 
   useEffect(() => {
