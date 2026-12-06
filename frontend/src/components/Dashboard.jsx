@@ -319,8 +319,10 @@ function Dashboard({ user, profile, setNetworkError, theme, toggleTheme }) {
     let runningTechnicians = 0;
     let runningTransferred = 0;
     let runningSeconds = 0;
+    let runningDays = 0;
 
     const withAccum = sorted.map(item => {
+      runningDays += 1;
       const [h, m, s] = item.total_time.split(':').map(Number);
       const rowSeconds = (h * 3600) + (m * 60) + s;
 
@@ -334,7 +336,7 @@ function Dashboard({ user, profile, setNetworkError, theme, toggleTheme }) {
 
       const accumCloseRate = runningManaged > 0 ? ((runningClosed / runningManaged) * 100).toFixed(2) : "0.00";
       const accumResoRate = runningManaged > 0 ? (((runningManaged - runningTechnicians) / runningManaged) * 100).toFixed(2) : "0.00";
-      const accumTechnicianAverage = runningManaged > 0 ? (runningTechnicians / runningManaged).toFixed(2) : "0.00";
+      const accumTechnicianAverage = runningDays > 0 ? Number((runningTechnicians / runningDays).toFixed(2)) : 0;
       const accumGxH = totalHours > 0 ? (runningManaged / totalHours).toFixed(2) : "0.00";
 
       const accumBonus = calculateRecordBonus(accumGxH, accumResoRate);
