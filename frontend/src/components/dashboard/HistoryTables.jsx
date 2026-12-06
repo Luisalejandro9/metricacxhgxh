@@ -154,7 +154,7 @@ function HistoryTables({
                         {item.accumResoRate}%
                       </td>
                       <td style={{ fontWeight: '700' }}>
-                        {item.accumTechnicianRate}%
+                        {item.accumTechnicianAverage}
                       </td>
                       <td className={getStatusClass(item.accumGxH, standards.GXH_GREEN, standards.GXH_YELLOW)} style={{ fontWeight: 'bold' }}>
                         {item.accumGxH}
