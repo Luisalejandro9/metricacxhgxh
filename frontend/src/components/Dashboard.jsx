@@ -334,7 +334,7 @@ function Dashboard({ user, profile, setNetworkError, theme, toggleTheme }) {
 
       const accumCloseRate = runningManaged > 0 ? ((runningClosed / runningManaged) * 100).toFixed(2) : "0.00";
       const accumResoRate = runningManaged > 0 ? (((runningManaged - runningTechnicians) / runningManaged) * 100).toFixed(2) : "0.00";
-      const accumTechnicianRate = runningManaged > 0 ? ((runningTechnicians / runningManaged) * 100).toFixed(2) : "0.00";
+      const accumTechnicianAverage = runningManaged > 0 ? (runningTechnicians / runningManaged).toFixed(2) : "0.00";
       const accumGxH = totalHours > 0 ? (runningManaged / totalHours).toFixed(2) : "0.00";
 
       const accumBonus = calculateRecordBonus(accumGxH, accumResoRate);
@@ -356,7 +356,7 @@ function Dashboard({ user, profile, setNetworkError, theme, toggleTheme }) {
         accumSeconds: runningSeconds,
         accumCloseRate,
         accumResoRate,
-        accumTechnicianRate,
+        accumTechnicianAverage,
         accumGxH,
         accumBonus,
         closingDiff,
