@@ -125,6 +125,7 @@ function HistoryTables({
                   <th>Acum. Cierre</th>
                   <th>Acum. Transf.</th>
                   <th>Acum. Reso</th>
+                  <th>Prom. Técnicos</th>
                   <th>Acum. GxH</th>
                   <th>Dif-cierre Acum</th>
                   <th>Dif. G/h Acum</th>
@@ -151,6 +152,9 @@ function HistoryTables({
                       <td style={{ fontWeight: '700' }}>{item.accumTransferred || 0}</td>
                       <td className={getStatusClass(item.accumResoRate, standards.RESOLUTION_GREEN, standards.RESOLUTION_YELLOW)} style={{ fontWeight: 'bold' }}>
                         {item.accumResoRate}%
+                      </td>
+                      <td style={{ fontWeight: '700' }}>
+                        {item.accumTechnicianRate}%
                       </td>
                       <td className={getStatusClass(item.accumGxH, standards.GXH_GREEN, standards.GXH_YELLOW)} style={{ fontWeight: 'bold' }}>
                         {item.accumGxH}
