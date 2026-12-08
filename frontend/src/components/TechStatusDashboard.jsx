@@ -66,7 +66,7 @@ export function TechStatusDashboard({ onExit }) {
   // 1. Prueba de DNS directo (para detectar si Konecta bloquea supabase.co)
   const [directDnsTest, setDirectDnsTest] = useState({ status: 'loading' });
 
-  // 2. Prueba de proxy inverso (para verificar que el bypass en Netlify funciona)
+  // 2. Prueba de proxy inverso (para verificar que el proxy del dominio activo funciona)
   const [proxyTest, setProxyTest] = useState({ status: 'loading' });
 
   // 3. Prueba de lectura/salud de tablas principales
@@ -177,7 +177,7 @@ export function TechStatusDashboard({ onExit }) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 4500);
 
-      // Intenta conexión directa al host de Supabase (evitando el proxy de Netlify)
+      // Intenta conexión directa al host de Supabase (evitando el proxy del dominio activo)
       const res = await fetch(`${DIRECT_SUPABASE_URL}/rest/v1/`, {
         method: 'HEAD',
         signal: controller.signal,
@@ -585,7 +585,7 @@ URL Efectiva Supabase: ${getEffectiveSupabaseUrl()}
             </div>
           </div>
 
-          {/* Netlify Proxy Probe */}
+          {/* Proxy del hosting activo */}
           <div className={`tech-card ${isProxyWorking ? 'card-ok' : 'card-error'}`}>
             <div className="tech-card-header">
               <div className="tech-card-title">
