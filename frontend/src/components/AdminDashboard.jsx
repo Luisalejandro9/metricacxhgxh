@@ -35,6 +35,7 @@ import ConfigPanel from './admin/ConfigPanel';
 import MonitorPanel from './admin/MonitorPanel';
 import UserDetailsModal from './admin/modals/UserDetailsModal';
 import DeleteConfirmModal from './admin/modals/DeleteConfirmModal';
+import NpsManagerPanel from './admin/NpsManagerPanel';
 
 /** Verifica si el usuario objetivo pertenece al grupo protegido de Administradores Totales */
 const isProtectedSuperAdmin = (target) =>
@@ -951,6 +952,8 @@ function AdminDashboard({ user, profile, setNetworkError, theme, toggleTheme }) 
             deleteTier={deleteTier}
           />
         ) : (
+          <>
+          <NpsManagerPanel users={users} />
           <MonitorPanel
             users={users}
             statsSummary={statsSummary}
@@ -977,6 +980,7 @@ function AdminDashboard({ user, profile, setNetworkError, theme, toggleTheme }) 
             theme={theme}
             chartScopeLabel={selectedUserEmail === 'all' ? 'Global' : selectedUserEmail}
           />
+          </>
         )}
       </main>
 
