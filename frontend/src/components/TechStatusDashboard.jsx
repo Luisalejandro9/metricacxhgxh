@@ -1,6 +1,6 @@
 /**
  * @fileoverview Consola técnica protegida por contraseña para diagnosticar
- * conectividad de red (bloqueo DNS de Konecta vs proxy inverso Netlify),
+ * conectividad de red (bloqueo DNS de Konecta vs proxy inverso del hosting activo),
  * salud de tablas, uso de cuotas en Supabase, sincronización de versión,
  * caché local e incidentes pasivos reportados desde la oficina.
  */
@@ -34,6 +34,15 @@ import { supabase, SUPABASE_ANON_KEY, DIRECT_SUPABASE_URL, getEffectiveSupabaseU
 import { fetchRecentIncidents, clearAllIncidents } from '../lib/incidentSentinel';
 
 const CURRENT_VERSION = typeof __APP_BUILD_VERSION__ !== 'undefined' ? __APP_BUILD_VERSION__ : 'dev';
+
+const getHostingProvider = (hostname = window.location.hostname) => {
+  if (hostname.endsWith('.vercel.app')) return 'Vercel';
+  if (hostname.endsWith('.netlify.app')) return 'Netlify';
+  return 'Dominio personalizado / hosting externo';
+};
+
+const ACTIVE_HOSTNAME = typeof window !== 'undefined' ? window.location.hostname : 'No disponible';
+const ACTIVE_PROVIDER = typeof window !== 'undefined' ? getHostingProvider(ACTIVE_HOSTNAME) : 'No disponible';
 
 /**
  * Panel técnico de diagnóstico de infraestructura, red y telemetría.
@@ -195,7 +204,7 @@ export function TechStatusDashboard({ onExit }) {
     }
   }, []);
 
-  /** Prueba 2: Sonda al proxy inverso (/supabase/rest/v1/) alojado en Netlify. */
+  /** Prueba 2: Sonda al proxy inverso (/supabase/rest/v1/) del dominio de despliegue activo. */
   const runProxyTest = useCallback(async () => {
     setProxyTest({ status: 'loading' });
     const start = performance.now();
@@ -221,7 +230,7 @@ export function TechStatusDashboard({ onExit }) {
           status: 'ok',
           durationMs: duration,
           httpStatus: res.status,
-          details: `Proxy de Netlify funcionando al 100%. Latencia de enlace: ${duration}ms.`,
+          details: `Proxy del dominio activo (${ACTIVE_PROVIDER}) respondiendo. Latencia de enlace: ${duration}ms.`,
         });
       } else {
         setProxyTest({
@@ -268,7 +277,7 @@ export function TechStatusDashboard({ onExit }) {
   const runTableTests = runStatusDiagnostics;
   const runDatabaseUsageTest = runStatusDiagnostics;
 
-  /** Prueba 4: Compara la versión local en el navegador con `/version.json` en Netlify. */
+  /** Prueba 4: Compara la versión local en el navegador con `/version.json` del dominio activo. */
   const runVersionTest = useCallback(async () => {
     setVersionSyncStatus('checking');
     try {
@@ -357,14 +366,14 @@ URL Efectiva Supabase: ${getEffectiveSupabaseUrl()}
 - Conexión Directa a Supabase (${DIRECT_SUPABASE_URL}):
   Estado: ${directDnsTest.status.toUpperCase()} (${directDnsTest.durationMs || 0}ms)
   Detalles: ${directDnsTest.details || ''}
-- Proxy Inverso Blindado (${getEffectiveSupabaseUrl()}):
+- Proxy Inverso del Hosting Activo (${getEffectiveSupabaseUrl()}):
   Estado: ${proxyTest.status.toUpperCase()} (${proxyTest.durationMs || 0}ms)
   Detalles: ${proxyTest.details || ''}
 
 [ 2. CENTINELA DE RED EN LA OFICINA (KONECTA REMOTO) ]
 - Bloqueos DNS reportados hoy (últimas 24h): ${officeIncidents.length}
 - Bloqueos en los últimos 30 minutos: ${recentOfficeBlocks.length}
-- Diagnóstico en Sede: ${recentOfficeBlocks.length > 0 ? '🔴 BLOQUEO ACTIVO DETECTADO (MITIGADO POR PROXY)' : officeIncidents.length > 0 ? '🟡 BLOQUEOS MITIGADOS HOY' : '🟢 RED DESPEJADA (0 INCIDENTES)'}
+- Diagnóstico en Sede: ${recentOfficeBlocks.length > 0 ? '🔴 BLOQUEO ACTIVO DETECTADO (MITIGADO POR PROXY DEL HOSTING ACTIVO)' : officeIncidents.length > 0 ? '🟡 BLOQUEOS MITIGADOS HOY' : '🟢 RED DESPEJADA (0 INCIDENTES)'}
 
 [ 3. SALUD DE TABLAS EN TIEMPO REAL ]
 - Métricas Diarias: ${tableTests.daily_metrics?.status === 'ok' ? `OK (${tableTests.daily_metrics.count} registros, ${tableTests.daily_metrics.durationMs}ms)` : `ERROR: ${tableTests.daily_metrics?.errorMsg}`}
@@ -381,7 +390,7 @@ URL Efectiva Supabase: ${getEffectiveSupabaseUrl()}
 
 [ 5. VERSIÓN & AUTO-UPDATER ]
 - Versión en Navegador: ${CURRENT_VERSION}
-- Versión en Netlify: ${serverVersion}
+- Versión en el dominio activo: ${serverVersion}
 - Estado de Sincronización: ${versionSyncStatus === 'ok' ? 'AL DÍA' : 'ACTUALIZACIÓN PENDIENTE'}
 
 [ 6. CACHÉ OFFLINE LOCALSTORAGE ]
@@ -532,9 +541,9 @@ URL Efectiva Supabase: ${getEffectiveSupabaseUrl()}
             </h3>
             <p>
               {isDirectBlocked && isProxyWorking
-                ? 'La red de Konecta tiene bloqueado en este momento el dominio directo de Supabase. Sin embargo, el sitio web sigue funcionando perfectamente en todas las PCs gracias al proxy inverso en tu dominio de Netlify.'
+                ? 'La red de Konecta tiene bloqueado en este momento el dominio directo de Supabase. Sin embargo, el sitio web sigue funcionando gracias al proxy inverso del dominio activo (${ACTIVE_PROVIDER}).'
                 : isProxyWorking
-                  ? 'Todas las peticiones se canalizan de forma transparente a través de Netlify (/supabase). No se registran pérdidas de paquetes ni bloqueos activos.'
+                  ? 'Las peticiones a Supabase se canalizan a través del dominio activo (${ACTIVE_HOSTNAME}) mediante /supabase. La prueba del proxy respondió correctamente.'
                   : 'El proxy no está respondiendo y la conexión directa está interrumpida. El banner de advertencia se mostrará arriba del header.'}
             </p>
           </div>
@@ -581,7 +590,7 @@ URL Efectiva Supabase: ${getEffectiveSupabaseUrl()}
             <div className="tech-card-header">
               <div className="tech-card-title">
                 <ShieldCheck size={18} />
-                <span>2. PROXY INVERSO DEL DOMINIO (NETLIFY)</span>
+                <span>2. PROXY INVERSO DEL DOMINIO ACTIVO</span>
               </div>
               <span className={`tech-pill-badge ${isProxyWorking ? 'badge-green' : 'badge-red'}`}>
                 {proxyTest.status === 'loading'
@@ -592,6 +601,14 @@ URL Efectiva Supabase: ${getEffectiveSupabaseUrl()}
               </span>
             </div>
             <div className="tech-card-content">
+              <div className="tech-metric-row">
+                <span className="tech-metric-label">Proveedor detectado:</span>
+                <span className="tech-metric-val">{ACTIVE_PROVIDER}</span>
+              </div>
+              <div className="tech-metric-row">
+                <span className="tech-metric-label">Dominio desplegado:</span>
+                <code className="tech-code">{ACTIVE_HOSTNAME}</code>
+              </div>
               <div className="tech-metric-row">
                 <span className="tech-metric-label">Ruta Proxy:</span>
                 <code className="tech-code">{getEffectiveSupabaseUrl()}</code>
@@ -741,7 +758,7 @@ URL Efectiva Supabase: ${getEffectiveSupabaseUrl()}
                 <code className="tech-code">{CURRENT_VERSION}</code>
               </div>
               <div className="tech-metric-row">
-                <span className="tech-metric-label">Versión en Netlify:</span>
+                <span className="tech-metric-label">Versión del dominio activo:</span>
                 <code className="tech-code">{serverVersion}</code>
               </div>
               <div className="tech-metric-row">
@@ -749,7 +766,7 @@ URL Efectiva Supabase: ${getEffectiveSupabaseUrl()}
                 <span className="tech-metric-val">ACTIVA (Sondeo cada 30s)</span>
               </div>
               <div className="tech-info-note">
-                Cuando subes cambios a Netlify, el Auto-Updater recarga automáticamente las pestañas en segundo plano cuando el operador cambia de ventana, sin necesidad de F5.
+                Cuando se publica una nueva versión en el hosting activo, el Auto-Updater recarga automáticamente las pestañas en segundo plano cuando el operador cambia de ventana, sin necesidad de F5.
               </div>
             </div>
           </div>
@@ -861,7 +878,7 @@ URL Efectiva Supabase: ${getEffectiveSupabaseUrl()}
                       <div className="tech-incident-body">
                         <div className="tech-incident-tag">
                           <Shield size={11} />
-                          <span>MITIGADO POR PROXY NETLIFY</span>
+                          <span>MITIGADO POR PROXY DEL DOMINIO ACTIVO</span>
                         </div>
                         <p className="tech-incident-desc">{incident.details}</p>
                       </div>
