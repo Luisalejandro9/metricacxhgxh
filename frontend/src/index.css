@@ -1973,3 +1973,129 @@ textarea:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* ADMIN DESTRUCTIVE CONFIRMATION — SOLID, THEME-AWARE SURFACE */
+.delete-confirm-overlay {
+  z-index: 3000;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(5px);
+}
+
+.delete-confirm-card {
+  width: min(450px, calc(100vw - 32px));
+  max-width: 450px;
+  padding: 28px;
+  text-align: center;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.delete-confirm-icon-wrap {
+  justify-content: center;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.delete-confirm-icon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  color: var(--accent-error);
+  background: var(--bg-hover);
+  border: 1px solid var(--border-light);
+  border-radius: 50%;
+}
+
+.delete-confirm-title {
+  margin: 0 0 12px;
+  color: var(--text-bright);
+  font-size: 21px;
+  line-height: 1.3;
+  font-weight: 800;
+}
+
+.delete-confirm-description {
+  margin: 0 0 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.delete-confirm-description strong {
+  color: var(--text-bright);
+  font-weight: 750;
+}
+
+.delete-confirm-warning {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0 0 22px;
+  padding: 12px;
+  color: var(--accent-error);
+  background: var(--bg-hover);
+  border: 1px solid var(--border-light);
+  border-left: 3px solid var(--accent-error);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.delete-confirm-warning svg {
+  flex: 0 0 auto;
+}
+
+.delete-confirm-actions {
+  display: flex;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+}
+
+.delete-confirm-actions .btn {
+  flex: 1 1 0;
+  min-height: 42px;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.delete-confirm-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  background: var(--accent-error);
+  border: 1px solid var(--accent-error);
+}
+
+.delete-confirm-submit:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+@media (max-width: 480px) {
+  .delete-confirm-card {
+    padding: 22px 18px;
+  }
+
+  .delete-confirm-actions {
+    flex-direction: column-reverse;
+  }
+
+  .delete-confirm-actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+}
