@@ -3,6 +3,7 @@
  * (GxH, % resolución, % cierre y TMO) y tablas de bonificación por rangos.
  */
 import React from 'react';
+import { Target, TrendingUp } from 'lucide-react';
 
 /**
  * Formulario de ajustes de métricas y escalas de bonificación.
@@ -49,8 +50,9 @@ function ConfigPanel({
       <div className="grid-primary" style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '30px' }}>
         {/* SECCIÓN 1: ESTÁNDARES OPERATIVOS */}
         <div className="metric-card config-section-card">
-          <h3 className="config-section-title">
-            🎯 Objetivos y Estándares Operativos
+          <h3 className="config-section-title config-section-title-with-icon">
+            <Target size={16} strokeWidth={1.8} aria-hidden="true" />
+            <span>Objetivos y Estándares Operativos</span>
           </h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' }}>
             <div className="input-group">
@@ -99,8 +101,9 @@ function ConfigPanel({
         {/* SECCIÓN 2: TABLA BONIFICACIÓN GXH */}
         <div className="metric-card config-section-card">
           <div className="config-table-heading">
-            <h3 className="config-section-title">
-              📈 Tabla de Bonificaciones por GxH
+            <h3 className="config-section-title config-section-title-with-icon">
+              <TrendingUp size={16} strokeWidth={1.8} aria-hidden="true" />
+              <span>Tabla de Bonificaciones por GxH</span>
             </h3>
             <button className="btn btn-secondary" style={{ padding: '4px 12px', fontSize: '11px' }} onClick={() => addTier('gxh_bonus_tiers')}>
               + Agregar Rango
@@ -141,7 +144,7 @@ function ConfigPanel({
         </div>
 
         {/* SECCIÓN 3: TABLA BONIFICACIÓN RESOLUCIÓN */}
-        <div className="metric-card" className="config-section-card">
+        <div className="metric-card config-section-card">
           <div className="config-table-heading">
             <h3 className="config-section-title">
               Tabla de Bonificaciones por % Resolución
