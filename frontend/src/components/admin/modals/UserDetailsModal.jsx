@@ -33,7 +33,7 @@ function UserDetailsModal({
 
   return (
     <div className="login-overlay drilldown-modal user-details-overlay" style={{ zIndex: 2000 }}>
-      <div className="login-card user-details-modal">
+      <div className="user-details-modal">
         {/* CABECERA: IDENTIDAD Y ESTADO DE LA CUENTA */}
         <header className="user-details-header">
           <div>
@@ -54,7 +54,7 @@ function UserDetailsModal({
               <span className="metric-label">Días de Actividad</span>
               <div className="metric-value small">{viewingUserDetails.recordsCount}</div>
             </div>
-            <div className="metric-card" style={{ background: 'rgba(255,255,255,0.02)' }}>
+            <div className="metric-card user-details-stat-card">
               <span className="metric-label">Diferencia cierre ({standards.CLOSED_GREEN}%)</span>
               <div className={`metric-value small ${viewingUserDetails.closingBalance >= 0 ? 'stat-meets-standard' : 'stat-below-standard'}`}>
                 {viewingUserDetails.closingBalance > 0 ? `+${viewingUserDetails.closingBalance}` : viewingUserDetails.closingBalance}
