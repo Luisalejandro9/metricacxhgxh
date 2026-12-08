@@ -64,9 +64,11 @@ function DashboardStats({
   accumulatedBonusTotal = 0,
   getGxHBonus = () => 0,
   getResolucionBonus = () => 0,
-  calculateRecordBonus = () => 0
+  calculateRecordBonus = () => 0,
+  npsPercentage = null,
+  npsBonus = 0
 }) {
-  const totalTodayBonus = calculateRecordBonus(stats.managedPerHour, stats.resolutionRate);
+  const totalTodayBonus = calculateRecordBonus(stats.managedPerHour, stats.resolutionRate) + npsBonus;
   const gxhBonus = getGxHBonus(stats.managedPerHour);
   const resoBonus = getResolucionBonus(stats.resolutionRate);
 
@@ -381,6 +383,13 @@ function DashboardStats({
               <span style={{ color: 'var(--text-muted)' }}>% Reso Neta:</span>
               <span style={{ fontWeight: '800', color: resoBonus > 0 ? 'var(--accent-success)' : resoBonus < 0 ? 'var(--accent-error)' : 'var(--text-dim)' }}>
                 {resoBonus > 0 ? '+' : ''}{resoBonus.toFixed(2)}%
+              </span>
+            </div>
+
+            <div className="standard-row" style={{ margin: 0 }}>
+              <span style={{ color: 'var(--text-muted)' }}>NPS {npsPercentage === null ? '(sin datos)' : `(${Number(npsPercentage).toFixed(2)}%)`}:</span>
+              <span style={{ fontWeight: '800', color: npsBonus > 0 ? 'var(--accent-success)' : npsBonus < 0 ? 'var(--accent-error)' : 'var(--text-dim)' }}>
+                {npsBonus > 0 ? '+' : ''}{Number(npsBonus).toFixed(2)}%
               </span>
             </div>
 
