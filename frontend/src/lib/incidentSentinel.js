@@ -12,8 +12,10 @@ const REPORT_COOLDOWN_MS = 15 * 60 * 1000; // 15 minutos de espera mínima por n
 // --- Detección pasiva de bloqueos de red ---
 /**
  * Centinela Pasivo de Incidentes:
- * NO envía IPs, nombres de usuario ni identificadores de computadora.
- * Solo reporta si la conexión directa a Supabase falla y el proxy de la aplicación funciona.
+ * Se ejecuta de manera completamente anónima y discreta.
+ * NO envía IPs, NO envía nombres de usuario, NO envía identificadores de computadora.
+ * Solo envía un reporte si detecta que la red local bloqueó la resolución directa de Supabase
+ * pero el proxy de Netlify logró salvar la conexión con éxito.
  */
 export async function runPassiveSentinelCheck() {
   // Evitar reportes repetidos en una misma sesión (máximo 1 reporte cada 15 min)
@@ -44,18 +46,23 @@ export async function runPassiveSentinelCheck() {
       isDirectBlocked = true;
     }
 
-    if (!isDirectBlocked) return;
+    // Si la conexión directa funcionó normal (ej: en casa con internet abierto), no hacemos nada
+    if (!isDirectBlocked) {
+      return;
+    }
 
-    // 2. Si la directa falló, verificar si el proxy de la aplicación responde
+    // 2. Si la directa falló, verificar si el proxy de Netlify sí está respondiendo
     const { error: proxyError } = await supabase
       .from('network_incidents')
       .select('id', { count: 'exact', head: true });
 
+    // Si el proxy sí funciona mientras la directa falló, estamos en presencia de un bloqueo de Konecta mitigado
     if (!proxyError) {
+      // Registrar log técnico 100% anónimo
       await supabase.from('network_incidents').insert([
         {
           event_type: 'dns_block_mitigated',
-          details: 'Bloqueo de conexión directa a Supabase detectado. Tráfico canalizado exitosamente por el proxy de la aplicación.',
+          details: 'Bloqueo DNS detectado en la red local. Tráfico canalizado exitosamente por el proxy de Netlify.',
         },
       ]);
 
@@ -64,12 +71,14 @@ export async function runPassiveSentinelCheck() {
       } catch {}
     }
   } catch {
-    // No interrumpir la aplicación ante fallos del reporte
+    // Silencioso ante cualquier eventualidad
   }
 }
 
 // --- Consulta y mantenimiento de incidentes registrados ---
-/** Recupera los incidentes registrados en las últimas 24 horas (usado en /status). */
+/**
+ * Recupera los incidentes registrados en las últimas 24 horas (usado en /status)
+ */
 export async function fetchRecentIncidents() {
   try {
     const sinceTime = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -87,13 +96,15 @@ export async function fetchRecentIncidents() {
   }
 }
 
-/** Limpia el historial de incidentes. */
+/**
+ * Limpia el historial de incidentes
+ */
 export async function clearAllIncidents() {
   try {
     const { error } = await supabase
       .from('network_incidents')
       .delete()
-      .neq('id', '00000000-0000-0000-0000-000000000000');
+      .neq('id', '00000000-0000-0000-0000-000000000000'); // Eliminar todos los registros
     return !error;
   } catch {
     return false;
