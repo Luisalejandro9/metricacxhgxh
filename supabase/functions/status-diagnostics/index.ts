@@ -45,7 +45,6 @@ Deno.serve(async (req: Request) => {
       ["daily_metrics", "Métricas Diarias"],
       ["profiles", "Perfiles / Usuarios"],
       ["app_config", "Configuración Global"],
-      ["network_incidents", "Centinela de Red"],
     ] as const;
 
     const tableResults = await Promise.all(tableNames.map(async ([table]) => {
