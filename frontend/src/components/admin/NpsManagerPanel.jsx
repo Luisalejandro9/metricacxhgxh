@@ -121,7 +121,7 @@ export default function NpsManagerPanel({ users = [] }) {
             <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>{activeUsers.length} personas</span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(150px, 1.5fr) minmax(90px, .6fr) minmax(90px, .6fr) 90px', gap: 8, padding: '8px 10px', color: 'var(--text-muted)', fontSize: 10, fontWeight: 800, borderBottom: '1px solid var(--border-light)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 82px 82px 78px', gap: 8, padding: '8px 10px', color: 'var(--text-muted)', fontSize: 10, fontWeight: 800, borderBottom: '1px solid var(--border-light)' }}>
             <span>OPERADOR</span><span>NPS (%)</span><span>BONIFICACIÓN</span><span>ACCIÓN</span>
           </div>
           {activeUsers.map(person => {
@@ -130,7 +130,7 @@ export default function NpsManagerPanel({ users = [] }) {
             const bonus = valid ? getNpsBonus(raw) : 0;
             const saved = savedRows[person.id];
             return (
-              <div key={person.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(150px, 1.5fr) minmax(90px, .6fr) minmax(90px, .6fr) 90px', gap: 8, alignItems: 'center', padding: '9px 10px', borderBottom: '1px solid var(--border-light)' }}>
+              <div key={person.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 82px 82px 78px', gap: 8, alignItems: 'center', padding: '9px 10px', borderBottom: '1px solid var(--border-light)' }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 12, fontWeight: 700, overflowWrap: 'anywhere' }}>{person.full_name || person.email || 'Operador'}</div>
                   {person.full_name && <div style={{ color: 'var(--text-muted)', fontSize: 10 }}>{person.email}</div>}
