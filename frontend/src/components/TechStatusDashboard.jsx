@@ -2,11 +2,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   Activity, CheckCircle2, XCircle, AlertTriangle, RefreshCw, Lock,
   Server, Database, Clock, ArrowLeft, Copy, Check, LogOut,
-  ShieldCheck, ShieldOff, Globe, Gauge, Layers, EyeOff
+  ShieldCheck, ShieldOff, Globe, Gauge, Layers, EyeOff, Building2, Trash2
 } from 'lucide-react';
 import {
   supabase, SUPABASE_ANON_KEY, getEffectiveSupabaseUrl
 } from '../lib/supabase';
+import { fetchRecentIncidents, clearAllIncidents } from '../lib/incidentSentinel';
 
 const CURRENT_VERSION = typeof __APP_BUILD_VERSION__ !== 'undefined' ? __APP_BUILD_VERSION__ : 'dev';
 
@@ -41,6 +42,9 @@ export function TechStatusDashboard({ onExit }) {
   const [databaseUsage, setDatabaseUsage] = useState({ status: 'idle', data: null, error: null });
   const [serverVersion, setServerVersion] = useState('Sin consultar');
   const [versionStatus, setVersionStatus] = useState('idle');
+  const [officeIncidents, setOfficeIncidents] = useState([]);
+  const [loadingIncidents, setLoadingIncidents] = useState(false);
+  const [clearingIncidents, setClearingIncidents] = useState(false);
 
   const requestStatusDiagnostics = useCallback(async (password = sessionStorage.getItem('tech_status_password')) => {
     if (!password) throw new Error('La sesión de diagnóstico expiró. Ingresa nuevamente la contraseña.');
@@ -146,12 +150,31 @@ export function TechStatusDashboard({ onExit }) {
     }
   }, []);
 
+  const loadOfficeIncidents = useCallback(async () => {
+    setLoadingIncidents(true);
+    try {
+      setOfficeIncidents(await fetchRecentIncidents());
+    } finally {
+      setLoadingIncidents(false);
+    }
+  }, []);
+
+  const handleClearIncidents = async () => {
+    if (!window.confirm('¿Deseas vaciar el historial de incidentes de las últimas 24 horas?')) return;
+    setClearingIncidents(true);
+    try {
+      if (await clearAllIncidents()) setOfficeIncidents([]);
+    } finally {
+      setClearingIncidents(false);
+    }
+  };
+
   const runAllDiagnostics = useCallback(async () => {
     setIsRunning(true);
-    await Promise.all([runProxyTest(), runDatabaseDiagnostics(), runVersionTest()]);
+    await Promise.all([runProxyTest(), runDatabaseDiagnostics(), runVersionTest(), loadOfficeIncidents()]);
     setLastCheckTime(new Date());
     setIsRunning(false);
-  }, [runProxyTest, runDatabaseDiagnostics, runVersionTest]);
+  }, [runProxyTest, runDatabaseDiagnostics, runVersionTest, loadOfficeIncidents]);
 
   useEffect(() => {
     if (isAuthenticated) runAllDiagnostics();
@@ -223,6 +246,7 @@ export function TechStatusDashboard({ onExit }) {
     { id: 'infraestructura', label: 'Infraestructura', icon: Globe },
     { id: 'datos', label: 'Base de datos', icon: Database },
     { id: 'versiones', label: 'Versiones', icon: Layers },
+    { id: 'bloqueos', label: 'Bloqueos DNS', icon: Building2 },
     { id: 'privacidad', label: 'Privacidad', icon: EyeOff },
   ];
 
@@ -347,6 +371,44 @@ export function TechStatusDashboard({ onExit }) {
             <div className="tech-info-note">La comparación se realiza únicamente cuando se abre Status o cuando se pulsa Actualizar. No se inspeccionan procesos ni aplicaciones del dispositivo.</div>
           </div>
         </div>}
+
+        {activeTab === 'bloqueos' && (() => {
+          const recentIncidents = officeIncidents.filter(item => Date.now() - new Date(item.created_at).getTime() < 30 * 60 * 1000);
+          return <div className={`tech-card ${recentIncidents.length ? 'card-warning' : 'card-ok'}`}>
+            <div className="tech-card-header">
+              <div className="tech-card-title"><Building2 size={18} /><span>REGISTRO DE BLOQUEOS DNS MITIGADOS</span></div>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <span className={`tech-pill-badge ${recentIncidents.length ? 'badge-yellow' : officeIncidents.length ? 'badge-green' : 'badge-green'}`}>
+                  {recentIncidents.length ? 'EVENTOS RECIENTES' : officeIncidents.length ? 'MITIGACIONES REGISTRADAS' : 'SIN INCIDENTES'}
+                </span>
+                <button onClick={loadOfficeIncidents} disabled={loadingIncidents} className="tech-sub-btn">
+                  <RefreshCw size={12} className={loadingIncidents ? 'spin' : ''} /><span>{loadingIncidents ? 'CONSULTANDO...' : 'REFRESCAR'}</span>
+                </button>
+                {officeIncidents.length > 0 && <button onClick={handleClearIncidents} disabled={clearingIncidents} className="tech-sub-btn" style={{ color: '#f87171' }}>
+                  <Trash2 size={12} /><span>{clearingIncidents ? 'VACIANDO...' : 'VACIAR REGISTRO'}</span>
+                </button>}
+              </div>
+            </div>
+            <div className="tech-card-content">
+              <div className="tech-office-summary">
+                <div className="tech-office-stat"><span className="tech-stat-label">Eventos registrados (24 h):</span><span className="tech-stat-val">{officeIncidents.length}</span></div>
+                <div className="tech-office-stat"><span className="tech-stat-label">Eventos en los últimos 30 min:</span><span className="tech-stat-val">{recentIncidents.length}</span></div>
+                <div className="tech-office-stat"><span className="tech-stat-label">Último evento:</span><span className="tech-stat-val">{officeIncidents.length ? new Date(officeIncidents[0].created_at).toLocaleString() : 'Sin registros en las últimas 24 horas'}</span></div>
+              </div>
+              {officeIncidents.length ? <div className="tech-incidents-list">
+                {officeIncidents.map(incident => {
+                  const date = new Date(incident.created_at);
+                  const recent = Date.now() - date.getTime() < 30 * 60 * 1000;
+                  return <div key={incident.id} className={`tech-incident-row ${recent ? 'recent' : ''}`}>
+                    <div className="tech-incident-time"><Clock size={12} /><span>{date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span><span className="tech-incident-date">{date.toLocaleDateString()}</span></div>
+                    <div className="tech-incident-body"><div className="tech-incident-tag"><ShieldCheck size={11} /><span>MITIGADO POR PROXY</span></div><p className="tech-incident-desc">{incident.details || 'Conexión directa no disponible; proxy operativo.'}</p></div>
+                  </div>;
+                })}
+              </div> : <div className="tech-log-box">No hay bloqueos mitigados registrados durante las últimas 24 horas. Cuando el centinela detecte que la conexión directa falla y el proxy responde, el evento aparecerá aquí.</div>}
+              <div className="tech-info-note">Este registro muestra eventos reportados por sesiones del navegador; no identifica ni cuenta máquinas físicas. No recopila IP, correo ni huellas del dispositivo.</div>
+            </div>
+          </div>;
+        })()}
 
         {activeTab === 'privacidad' && <div className="tech-card">
           <div className="tech-card-header"><div className="tech-card-title"><ShieldCheck size={18} /><span>ALCANCE Y PRIVACIDAD DEL DIAGNÓSTICO</span></div><span className="tech-pill-badge badge-green">SOLO APLICACIÓN</span></div>
