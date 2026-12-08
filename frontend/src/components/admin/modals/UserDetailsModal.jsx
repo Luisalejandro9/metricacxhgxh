@@ -32,10 +32,10 @@ function UserDetailsModal({
   if (!viewingUserDetails) return null;
 
   return (
-    <div className="login-overlay drilldown-modal" style={{ zIndex: 2000 }}>
-      <div className="login-card" style={{ maxWidth: '900px', width: '95%', padding: '0', overflow: 'hidden' }}>
+    <div className="login-overlay drilldown-modal user-details-overlay" style={{ zIndex: 2000 }}>
+      <div className="login-card user-details-modal">
         {/* CABECERA: IDENTIDAD Y ESTADO DE LA CUENTA */}
-        <header style={{ padding: '24px 32px', background: 'var(--bg-glass)', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <header className="user-details-header">
           <div>
             <h2 style={{ margin: 0, fontSize: '24px', color: 'var(--text-bright)' }}>{viewingUserDetails.email.split('@')[0]}</h2>
             <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>{viewingUserDetails.email}</p>
@@ -47,10 +47,10 @@ function UserDetailsModal({
         </header>
 
         {/* CUERPO: TARJETAS DE RESUMEN Y TABLA DIARIA */}
-        <div style={{ padding: '32px', maxHeight: '70vh', overflowY: 'auto' }}>
+        <div className="user-details-body">
           {/* Tarjetas de resumen del período */}
-          <div className="grid-secondary" style={{ marginBottom: '32px' }}>
-            <div className="metric-card" style={{ background: 'rgba(255,255,255,0.02)' }}>
+          <div className="user-details-stats">
+            <div className="metric-card user-details-stat-card">
               <span className="metric-label">Días de Actividad</span>
               <div className="metric-value small">{viewingUserDetails.recordsCount}</div>
             </div>
@@ -73,10 +73,11 @@ function UserDetailsModal({
           </div>
 
           {/* Tabla de registros fecha por fecha */}
-          <h3 className="metric-label" style={{ marginBottom: '15px' }}>
+          <h3 className="metric-label user-details-breakdown-title">
             <Calendar size={14} style={{ marginRight: 8 }} /> Desglose fecha por fecha
           </h3>
-          <table className="history-table admin-table">
+          <div className="user-details-table-wrap">
+          <table className="history-table admin-table user-details-table">
             <thead>
               <tr>
                 <th>Fecha</th>
@@ -114,12 +115,13 @@ function UserDetailsModal({
               ))}
             </tbody>
           </table>
+          </div>
         </div>
 
         {/* PIE DEL MODAL: ACCIONES ADMINISTRATIVAS SEGÚN PERMISOS */}
-        <footer style={{ padding: '20px 32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.1)', borderTop: '1px solid var(--border-light)' }}>
+        <footer className="user-details-footer">
           {(!isProtectedAccount && (viewingUserDetails.role !== 'admin' || isSuperAdmin)) ? (
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div className="user-details-actions">
               <button
                 className="btn"
                 style={{ backgroundColor: 'var(--primary-light)', color: 'white', display: 'flex', alignItems: 'center', gap: 7, fontWeight: 600, padding: '8px 12px', borderRadius: 8 }}
