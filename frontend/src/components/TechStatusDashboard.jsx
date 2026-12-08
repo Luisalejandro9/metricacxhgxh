@@ -118,8 +118,8 @@ export function TechStatusDashboard({ onExit }) {
       setTableTests(previous => Object.fromEntries(Object.entries(previous).map(([key, value]) => {
         const measured = result.tables?.[key];
         return [key, measured?.error
-          ? [key, { ...value, status: 'error', durationMs: measured.durationMs, errorMsg: measured.error }]
-          : [key, { ...value, status: 'ok', count: measured?.count ?? 0, durationMs: measured?.durationMs ?? 0 }]];
+          ? { ...value, status: 'error', durationMs: measured.durationMs, errorMsg: measured.error }
+          : { ...value, status: 'ok', count: measured?.count ?? 0, durationMs: measured?.durationMs ?? 0 }];
       })));
       setDatabaseUsage({ status: 'ok', data: result.usage, error: null });
     } catch (error) {
