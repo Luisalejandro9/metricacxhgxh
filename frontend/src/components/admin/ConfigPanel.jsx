@@ -48,7 +48,7 @@ function ConfigPanel({
 
       <div className="grid-primary" style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '30px' }}>
         {/* SECCIÓN 1: ESTÁNDARES OPERATIVOS */}
-        <div className="metric-card" className="metric-card config-section-card">
+        <div className="metric-card config-section-card">
           <h3 className="config-section-title">
             🎯 Objetivos y Estándares Operativos
           </h3>
@@ -59,7 +59,7 @@ function ConfigPanel({
                 value={formConfig.gxh_green} onChange={e => handleConfigChange('gxh_green', e.target.value)} />
             </div>
             <div className="input-group">
-              <label style={{ fontSize: '12px', color: 'var(--text-dim)' }}>GxH Amarillo (Mínimo)</label>
+              <label className="config-field-label">GxH Amarillo (Mínimo)</label>
               <input type="number" step="0.1" className="filter-input" style={{ width: '100%', marginTop: '5px' }}
                 value={formConfig.gxh_yellow} onChange={e => handleConfigChange('gxh_yellow', e.target.value)} />
             </div>
@@ -97,7 +97,7 @@ function ConfigPanel({
         </div>
 
         {/* SECCIÓN 2: TABLA BONIFICACIÓN GXH */}
-        <div className="metric-card" style={{ padding: '30px', background: 'rgba(15, 23, 42, 0.4)' }}>
+        <div className="metric-card config-section-card">
           <div className="config-table-heading">
             <h3 className="config-section-title">
               📈 Tabla de Bonificaciones por GxH
@@ -141,9 +141,9 @@ function ConfigPanel({
         </div>
 
         {/* SECCIÓN 3: TABLA BONIFICACIÓN RESOLUCIÓN */}
-        <div className="metric-card" style={{ padding: '30px', background: 'rgba(15, 23, 42, 0.4)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '10px' }}>
-            <h3 style={{ color: 'var(--primary-light)', fontSize: '18px', margin: 0 }}>
+        <div className="metric-card" className="config-section-card">
+          <div className="config-table-heading">
+            <h3 className="config-section-title">
               Tabla de Bonificaciones por % Resolución
             </h3>
             <button className="btn btn-secondary" style={{ padding: '4px 12px', fontSize: '11px' }} onClick={() => addTier('resolution_bonus_tiers')}>
