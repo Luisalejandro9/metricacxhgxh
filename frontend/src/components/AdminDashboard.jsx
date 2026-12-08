@@ -755,6 +755,13 @@ function AdminDashboard({ user, profile, setNetworkError, theme, toggleTheme }) 
                 <Settings size={13} /> Configuración
               </button>
             </div>
+            <button
+              className={`btn ${activeTab === 'nps' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ width: '100%', marginTop: '2px', padding: '8px', fontSize: '11px', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '7px' }}
+              onClick={() => setActiveTab('nps')}
+            >
+              <BarChart3 size={13} /> Carga de NPS
+            </button>
           </div>
 
           <div>
@@ -951,9 +958,9 @@ function AdminDashboard({ user, profile, setNetworkError, theme, toggleTheme }) 
             addTier={addTier}
             deleteTier={deleteTier}
           />
-        ) : (
-          <>
+        ) : activeTab === 'nps' ? (
           <NpsManagerPanel users={users} />
+        ) : (
           <MonitorPanel
             users={users}
             statsSummary={statsSummary}
@@ -980,7 +987,6 @@ function AdminDashboard({ user, profile, setNetworkError, theme, toggleTheme }) 
             theme={theme}
             chartScopeLabel={selectedUserEmail === 'all' ? 'Global' : selectedUserEmail}
           />
-          </>
         )}
       </main>
 
