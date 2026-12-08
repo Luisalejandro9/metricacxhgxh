@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { supabase, getEffectiveSupabaseUrl } from '../lib/supabase';
+import { runPassiveSentinelCheck } from '../lib/incidentSentinel';
 
 /**
  * Valida si el correo pertenece al dominio corporativo o a cuentas administrativas autorizadas.
@@ -137,6 +138,17 @@ export function useAuthController() {
       return false;
     }
   };
+
+  // --- Centinela pasivo de incidentes de red ---
+  // Conserva el chequeo original: primera ejecución a los 3.5s y luego cada 10 minutos.
+  useEffect(() => {
+    const sentinelTimeout = setTimeout(runPassiveSentinelCheck, 3500);
+    const sentinelInterval = setInterval(runPassiveSentinelCheck, 10 * 60 * 1000);
+    return () => {
+      clearTimeout(sentinelTimeout);
+      clearInterval(sentinelInterval);
+    };
+  }, []);
 
   // --- Inicialización de sesión y suscripción a cambios de autenticación ---
   useEffect(() => {
