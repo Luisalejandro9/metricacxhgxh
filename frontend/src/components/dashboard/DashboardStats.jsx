@@ -68,7 +68,7 @@ function DashboardStats({
   npsPercentage = null,
   npsBonus = 0
 }) {
-  const totalTodayBonus = calculateRecordBonus(stats.managedPerHour, stats.resolutionRate) + npsBonus;
+  const totalTodayBonus = calculateRecordBonus(stats.managedPerHour, stats.resolutionRate);
   const gxhBonus = getGxHBonus(stats.managedPerHour);
   const resoBonus = getResolucionBonus(stats.resolutionRate);
 
