@@ -119,6 +119,7 @@ function Dashboard({ user, profile, setNetworkError, theme, toggleTheme }) {
   // History State
   const [history, setHistory] = useState([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
+  const [npsRecord, setNpsRecord] = useState(null);
   const [searchDate, setSearchDate] = useState('');
   const [searchMonth, setSearchMonth] = useState(() => {
     const d = new Date();
@@ -216,6 +217,34 @@ function Dashboard({ user, profile, setNetworkError, theme, toggleTheme }) {
     }
     setIsLoadingHistory(false);
   };
+
+  useEffect(() => {
+    let active = true;
+    const fetchNps = async () => {
+      if (!user || user.isDemo) {
+        setNpsRecord(null);
+        return;
+      }
+      const periodMonth = `${searchMonth}-01`;
+      const { data, error } = await supabase
+        .from('nps_bonus_history')
+        .select('nps_percentage, bonus_percentage, snapshot_date')
+        .eq('user_id', user.id)
+        .eq('period_month', periodMonth)
+        .order('snapshot_date', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (!active) return;
+      if (error) {
+        console.warn('No se pudo cargar el NPS:', error.message);
+        setNpsRecord(null);
+      } else {
+        setNpsRecord(data || null);
+      }
+    };
+    fetchNps();
+    return () => { active = false; };
+  }, [user, searchMonth]);
 
   useEffect(() => {
     fetchHistory();
@@ -372,11 +401,13 @@ function Dashboard({ user, profile, setNetworkError, theme, toggleTheme }) {
     return withAccum;
   }, [history, searchMonth, calculateRecordBonus, standards]);
 
+  const npsBonus = Number(npsRecord?.bonus_percentage) || 0;
+
   const accumulatedBonusTotal = useMemo(() => {
-    if (historyWithAccum.length === 0) return 0;
+    if (historyWithAccum.length === 0) return npsBonus;
     const lastItem = historyWithAccum[historyWithAccum.length - 1];
-    return lastItem.accumBonus || 0;
-  }, [historyWithAccum]);
+    return (lastItem.accumBonus || 0) + npsBonus;
+  }, [historyWithAccum, npsBonus]);
 
   const currentAccum = useMemo(() => {
     if (historyWithAccum.length === 0) return null;
@@ -760,6 +791,8 @@ function Dashboard({ user, profile, setNetworkError, theme, toggleTheme }) {
           lastSavedAt={lastSavedAt}
           getStatusClass={getStatusClass}
           accumulatedBonusTotal={accumulatedBonusTotal}
+          npsPercentage={npsRecord?.nps_percentage ?? null}
+          npsBonus={npsBonus}
           getGxHBonus={getGxHBonus}
           getResolucionBonus={getResolucionBonus}
           calculateRecordBonus={calculateRecordBonus}
