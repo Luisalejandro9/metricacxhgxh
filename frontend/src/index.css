@@ -1916,3 +1916,60 @@ textarea:focus-visible {
   .user-details-stats { grid-template-columns: 1fr 1fr; }
   .user-details-stat-card .metric-value { font-size: 25px; }
 }
+
+
+/* Final sizing overrides for the admin detail modal */
+.user-details-overlay,
+.user-details-overlay * {
+  box-sizing: border-box;
+}
+
+.user-details-overlay .user-details-modal {
+  width: min(1180px, calc(100vw - 40px));
+  max-width: 1180px;
+  min-width: 0;
+}
+
+.user-details-overlay .user-details-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.user-details-overlay .user-details-stat-card {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .user-details-overlay .user-details-modal {
+    width: calc(100vw - 20px);
+    max-width: none;
+    max-height: calc(100dvh - 20px);
+  }
+
+  .user-details-overlay .user-details-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .user-details-overlay .user-details-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .user-details-overlay .user-details-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .user-details-overlay .user-details-footer > .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .user-details-overlay .user-details-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
