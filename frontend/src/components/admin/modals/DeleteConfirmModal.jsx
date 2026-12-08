@@ -65,27 +65,27 @@ function DeleteConfirmModal({
 
   const ActionIcon = config.Icon;
   return (
-    <div className="login-overlay drilldown-modal" style={{ zIndex: 3000 }}>
-      <div className="modal" style={{ maxWidth: '450px', textAlign: 'center', background: 'var(--bg-glass)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '30px' }}>
+    <div className="login-overlay drilldown-modal delete-confirm-overlay" style={{ zIndex: 3000 }}>
+      <div className="modal delete-confirm-card">
         {/* ICONO DE ALERTA */}
-        <div className="modal-header" style={{ justifyContent: 'center', marginBottom: '15px' }}>
-          <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 10px', color: 'var(--accent-error)' }}>
+        <div className="modal-header delete-confirm-icon-wrap">
+          <div className="delete-confirm-icon">
             <AlertCircle size={32} />
           </div>
         </div>
 
         {/* TÍTULO, DESCRIPCIÓN Y AVISO */}
-        <h2 style={{ fontSize: 22, marginBottom: 12, color: 'var(--text-bright)' }}>{config.title}</h2>
-        <p style={{ marginBottom: 16, fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.6 }}>{config.description}</p>
-        <div style={{ background: 'rgba(239,68,68,0.05)', padding: 12, borderRadius: 10, border: '1px solid rgba(239,68,68,0.1)', marginBottom: 25, fontSize: 12, color: 'var(--accent-error)', display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}>
+        <h2 className="delete-confirm-title">{config.title}</h2>
+        <p className="delete-confirm-description">{config.description}</p>
+        <div className="delete-confirm-warning">
           <ActionIcon size={16} />
           <span>{config.warning}</span>
         </div>
 
         {/* BOTONES DE CONFIRMACIÓN */}
-        <div className="modal-footer" style={{ display: 'flex', gap: 12 }}>
-          <button className="btn btn-secondary" style={{ flex: 1 }} onClick={onCancel} disabled={isDeleting}>Cancelar</button>
-          <button className="btn" style={{ flex: 1, backgroundColor: 'var(--accent-error)', color: 'white', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }} onClick={onConfirm} disabled={isDeleting}>
+        <div className="modal-footer delete-confirm-actions">
+          <button className="btn btn-secondary" onClick={onCancel} disabled={isDeleting}>Cancelar</button>
+          <button className="btn delete-confirm-submit" onClick={onConfirm} disabled={isDeleting}>
             <ActionIcon size={16} />
             {isDeleting ? 'Procesando...' : config.action}
           </button>
