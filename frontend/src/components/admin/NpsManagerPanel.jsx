@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, Save, Users, RefreshCw } from 'lucide-react';
+import { Save, Users, RefreshCw } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 
 const getNpsBonus = (value) => {
@@ -22,7 +22,6 @@ const currentPeriod = () => {
 const currentSnapshot = () => new Date().toLocaleDateString('en-CA');
 
 export default function NpsManagerPanel({ users = [] }) {
-  const [expanded, setExpanded] = useState(false);
   const [period, setPeriod] = useState(currentPeriod);
   const [values, setValues] = useState({});
   const [savedRows, setSavedRows] = useState({});
@@ -104,14 +103,9 @@ export default function NpsManagerPanel({ users = [] }) {
             Cargá el porcentaje por operador; la bonificación se calcula automáticamente.
           </div>
         </div>
-        <button className="btn btn-primary" onClick={() => setExpanded(value => !value)} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {expanded ? 'Ocultar operadores' : 'Ver operadores'}
-          {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-        </button>
       </div>
 
-      {expanded && (
-        <div style={{ marginTop: 16 }}>
+      <div style={{ marginTop: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
             <label style={{ fontSize: 12, color: 'var(--text-muted)' }}>Período:</label>
             <input type="month" value={period.slice(0, 7)} onChange={event => setPeriod(event.target.value + '-01')} className="filter-input" />
@@ -155,8 +149,7 @@ export default function NpsManagerPanel({ users = [] }) {
           <p style={{ color: 'var(--text-muted)', fontSize: 10, marginTop: 12 }}>
             Escala aplicada: menor a 31,5 = -1%; 31,5–33,4 = 0%; 33,5–35,4 = +1%; 35,5–37,4 = +2%; 37,5–39,9 = +3%; 40–42,4 = +4%; desde 42,5 = +5%.
           </p>
-        </div>
-      )}
+      </div>
     </section>
   );
 }
