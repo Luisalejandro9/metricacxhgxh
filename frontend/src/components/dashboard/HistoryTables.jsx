@@ -19,6 +19,7 @@ const RECORD_COLUMNS = [
 const ACCUM_COLUMNS = [
   { key: 'date', label: 'Fecha' },
   { key: 'managed', label: 'Acum. Casos' },
+  { key: 'closed', label: 'Acum. Cerrados' },
   { key: 'closeRate', label: 'Acum. Cierre' },
   { key: 'transferred', label: 'Acum. Transf.' },
   { key: 'resolution', label: 'Acum. Reso' },
@@ -181,6 +182,7 @@ function HistoryTables({
               <thead><tr>
                 {showAccum('date') && <th>Fecha</th>}
                 {showAccum('managed') && <th>Acum. Casos</th>}
+                {showAccum('closed') && <th>Acum. Cerrados</th>}
                 {showAccum('closeRate') && <th>Acum. Cierre</th>}
                 {showAccum('transferred') && <th>Acum. Transf.</th>}
                 {showAccum('resolution') && <th>Acum. Reso</th>}
@@ -199,6 +201,7 @@ function HistoryTables({
                     <tr key={item.id + '-accum'}>
                       {showAccum('date') && <td>{item.date}</td>}
                       {showAccum('managed') && <td style={{ fontWeight: 'bold' }}>{item.accumManaged}</td>}
+                      {showAccum('closed') && <td style={{ fontWeight: 'bold' }}>{item.accumClosed ?? 0}</td>}
                       {showAccum('closeRate') && <td className={getStatusClass(item.accumCloseRate, standards.CLOSED_GREEN, standards.CLOSED_YELLOW)} style={{ fontWeight: 'bold' }}>{item.accumCloseRate}%</td>}
                       {showAccum('transferred') && <td style={{ fontWeight: '700' }}>{item.accumTransferred || 0}</td>}
                       {showAccum('resolution') && <td className={getStatusClass(item.accumResoRate, standards.RESOLUTION_GREEN, standards.RESOLUTION_YELLOW)} style={{ fontWeight: 'bold' }}>{item.accumResoRate}%</td>}
