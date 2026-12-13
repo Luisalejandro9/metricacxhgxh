@@ -2182,3 +2182,35 @@ textarea:focus-visible {
   .tech-status-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tech-status-tab { min-width: 0; padding: 8px 7px; font-size: 10px; }
 }
+
+
+/* Control lateral del historial acumulado: utiliza la paleta activa de la plataforma. */
+.accumulated-history-toggle {
+  position: absolute;
+  z-index: 12;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 60px;
+  border: 1px solid var(--btn-secondary-border);
+  border-right: 0;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background: var(--btn-secondary-bg);
+  color: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+}
+.accumulated-history-toggle:hover {
+  background: var(--btn-secondary-hover);
+  color: var(--primary);
+  width: 48px;
+}
+.accumulated-history-toggle:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -3px;
+}
