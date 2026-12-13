@@ -50,7 +50,7 @@ function UserDetailsModal({
       const zeroTier = (standards.resolution_bonus_tiers || []).find(tier => Number(tier.bonus) === 0);
       const resolutionTarget = Number(zeroTier?.min ?? standards.RESOLUTION_GREEN ?? 0);
       return {
-        id: row.id, date: row.date, managed, closed, transferred, technicians, closeRate, resolutionRate, gxh,
+        id: row.id, date: row.date, managed, closed, transferred, technicians, technicianAverage: technicians / Math.max(1, chronological.indexOf(row) + 1), closeRate, resolutionRate, gxh,
         closingDiff: closed - Math.ceil(managed * Number(standards.CLOSED_GREEN) / 100),
         gxhDiff: managed - (seconds / 3600 * Number(standards.GXH_GREEN)),
         resolutionDiff: (managed - technicians) - Math.ceil(managed * resolutionTarget / 100),
@@ -97,16 +97,16 @@ function UserDetailsModal({
           <div className="user-details-body" style={{ overflow: 'auto', flex: 1 }}>
             <div className="user-details-table-wrap">
               <table className="history-table admin-table user-details-table">
-                <thead><tr><th>Fecha</th><th>Acum. Casos</th><th>Acum. Cerrados</th><th>Acum. Cierre</th><th>Acum. TCO</th><th>Acum. Reso</th><th>Acum. GxH</th><th>Dif. Cierre Acum</th><th>Dif. G/h Acum</th><th>Dif. Reso Acum</th><th>TMO Prom.</th></tr></thead>
+                <thead><tr><th>Fecha</th><th>Acum. Casos</th><th>Acum. Cerrados</th><th>Acum. Cierre</th><th>Acum. Transf.</th><th>Prom. Técnicos</th><th>Acum. Reso</th><th>Acum. GxH</th><th>Dif. Cierre Acum</th><th>Dif. G/h Acum</th><th>Dif. Reso Acum</th><th>TMO Prom.</th></tr></thead>
                 <tbody>
                   {accumulatedRows.length ? accumulatedRows.map(row => (
                     <tr key={row.id}>
-                      <td style={{ fontWeight: 700 }}>{row.date}</td><td>{row.managed}</td><td>{row.closed}</td><td>{row.closeRate.toFixed(2)}%</td><td>{row.technicians}</td><td>{row.resolutionRate.toFixed(2)}%</td><td>{row.gxh.toFixed(2)}</td>
+                      <td style={{ fontWeight: 700 }}>{row.date}</td><td>{row.managed}</td><td>{row.closed}</td><td>{row.closeRate.toFixed(2)}%</td><td>{row.transferred}</td><td>{row.technicianAverage.toFixed(2)}</td><td>{row.resolutionRate.toFixed(2)}%</td><td>{row.gxh.toFixed(2)}</td>
                       <td style={{ color: row.closingDiff >= 0 ? 'var(--accent-success)' : 'var(--accent-error)', fontWeight: 700 }}>{row.closingDiff > 0 ? '+' : ''}{row.closingDiff}</td>
                       <td style={{ color: row.gxhDiff >= 0 ? 'var(--accent-success)' : 'var(--accent-error)', fontWeight: 700 }}>{row.gxhDiff > 0 ? '+' : ''}{row.gxhDiff.toFixed(1)}</td>
                       <td style={{ color: row.resolutionDiff >= 0 ? 'var(--accent-success)' : 'var(--accent-error)', fontWeight: 700 }}>{row.resolutionDiff > 0 ? '+' : ''}{row.resolutionDiff}</td><td>{row.tmo.toFixed(1)}s</td>
                     </tr>
-                  )) : <tr><td colSpan="11">No hay registros para mostrar.</td></tr>}
+                  )) : <tr><td colSpan="12">No hay registros para mostrar.</td></tr>}
                 </tbody>
               </table>
             </div>
