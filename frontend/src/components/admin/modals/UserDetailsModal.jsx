@@ -82,7 +82,7 @@ function UserDetailsModal({
           onClick={() => setShowAccumulatedHistory(value => !value)}
           aria-label={showAccumulatedHistory ? 'Cerrar historial acumulado' : 'Abrir historial acumulado'}
           title={showAccumulatedHistory ? 'Volver al historial diario' : 'Ver historial acumulado'}
-          style={{ position: 'absolute', zIndex: 12, right: 0, top: '50%', transform: 'translateY(-50%)', width: 48, height: 64, borderRadius: '14px 0 0 14px', border: '2px solid #ef4444', background: '#17191f', color: '#f87171', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 0 14px rgba(239,68,68,.2)' }}
+          className="accumulated-history-toggle"
         >
           {showAccumulatedHistory ? <ArrowRight size={25} /> : <ArrowLeft size={25} />}
         </button>
