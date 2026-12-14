@@ -57,6 +57,7 @@ function HistoryTables({ isLoadingHistory, filteredHistory, searchMonth, setSear
             <button type="button" role="tab" aria-selected={activeSlide === 0} className={activeSlide === 0 ? 'active' : ''} onClick={() => goToSlide(0)}><CalendarDays size={14} /> Registros</button>
             <button type="button" role="tab" aria-selected={activeSlide === 1} className={activeSlide === 1 ? 'active' : ''} onClick={() => goToSlide(1)}><Layers3 size={14} /> Acumulados</button>
           </div>
+          <ColumnVisibilityFilter columns={activeSlide === 0 ? RECORD_COLUMNS : ACCUM_COLUMNS} visibleColumns={activeSlide === 0 ? recordColumns : accumColumns} setVisibleColumns={activeSlide === 0 ? setRecordColumns : setAccumColumns} />
           <div className="history-carousel-arrows">
             <button type="button" className="history-carousel-arrow" onClick={() => goToSlide(activeSlide - 1)} disabled={activeSlide === 0} aria-label="Historial anterior"><ChevronLeft size={17} /></button>
             <button type="button" className="history-carousel-arrow" onClick={() => goToSlide(activeSlide + 1)} disabled={activeSlide === 1} aria-label="Historial siguiente"><ChevronRight size={17} /></button>
@@ -67,7 +68,6 @@ function HistoryTables({ isLoadingHistory, filteredHistory, searchMonth, setSear
         <div className="history-carousel-track" style={{ transform: `translateX(-${activeSlide * 50}%)` }}>
           <div className="history-carousel-slide">
             <div className="history-carousel-slide-header">
-              <ColumnVisibilityFilter columns={RECORD_COLUMNS} visibleColumns={recordColumns} setVisibleColumns={setRecordColumns} />
               <div className="filter-group history-carousel-filters">
                 <label>Mes <input type="month" value={searchMonth} onChange={e => setSearchMonth(e.target.value)} className="filter-input" /></label>
                 <label>Fecha <input type="date" value={searchDate} onChange={e => setSearchDate(e.target.value)} className="filter-input" /></label>
@@ -111,7 +111,6 @@ function HistoryTables({ isLoadingHistory, filteredHistory, searchMonth, setSear
           </div>
           <div className="history-carousel-slide">
             <div className="history-carousel-slide-header">
-              <ColumnVisibilityFilter columns={ACCUM_COLUMNS} visibleColumns={accumColumns} setVisibleColumns={setAccumColumns} />
               <span className="history-carousel-hint">Valores acumulados a cada fecha</span>
             </div>
             <div className="table-container">
