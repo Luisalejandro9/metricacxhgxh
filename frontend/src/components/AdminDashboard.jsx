@@ -620,11 +620,19 @@ function AdminDashboard({ user, profile, setNetworkError, theme, toggleTheme }) 
         return;
       }
 
-      const { error } = await supabase
+      // La fila "current" ya existe. Usar UPDATE evita exigir INSERT,
+      // permiso que deliberadamente no está concedido a authenticated en app_config.
+      const { data: savedConfig, error } = await supabase
         .from('app_config')
-        .upsert([payload], { onConflict: 'key' });
+        .update(payload)
+        .eq('key', 'current')
+        .select('key')
+        .maybeSingle();
 
       if (error) throw error;
+      if (!savedConfig) {
+        throw new Error('No se encontró la configuración actual o tu cuenta no tiene permisos de administrador para modificarla.');
+      }
 
       showMessage('success', 'Configuración actualizada exitosamente.');
       setStandards(nextStandards);
