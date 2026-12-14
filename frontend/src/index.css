@@ -2219,7 +2219,7 @@ textarea:focus-visible {
 /* Carrusel unificado del Nivel 4: dos historiales comparten una sola tarjeta. */
 .history-carousel {
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
   padding: 0;
 }
 .history-carousel-header {
