@@ -2360,3 +2360,17 @@ textarea:focus-visible {
     flex-direction: column;
   }
 }
+
+
+/* Nivel 4: ampliar un 50% el alto visible de las tablas del carrusel.
+   El límite base de la plataforma es 320px; el carrusel pasa a 480px. */
+.history-carousel .table-container {
+  max-height: 480px;
+  min-height: 480px;
+}
+@media (max-width: 700px) {
+  .history-carousel .table-container {
+    max-height: 480px;
+    min-height: 360px;
+  }
+}
