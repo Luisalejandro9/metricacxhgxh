@@ -33,6 +33,13 @@ const toNonNegativeInt = (value) => {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
 };
 
+const sanitizeNumericInput = (rawValue, max = null) => {
+  if (rawValue === '') return '';
+  const parsed = parseInt(rawValue, 10);
+  if (!Number.isFinite(parsed) || parsed < 0) return '0';
+  return String(max !== null ? Math.min(max, parsed) : parsed);
+};
+
 /**
  * Modal con formulario y vista previa en vivo para agregar una jornada pasada faltante.
  * @param {object} props
@@ -207,7 +214,6 @@ function AddPastMetricModalContent({
   return (
     <div
       role="presentation"
-      onClick={() => { if (!isSaving) onClose(); }}
       className="drilldown-modal"
       style={{
         position: 'fixed',
@@ -223,7 +229,6 @@ function AddPastMetricModalContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-past-metric-title"
-        onClick={event => event.stopPropagation()}
         className="past-metric-modal"
       >
         {/* CABECERA */}
@@ -341,9 +346,12 @@ function AddPastMetricModalContent({
                     id="past-metric-managed"
                     type="number"
                     min="0"
+                    placeholder="0"
                     className="filter-input past-metric-input"
                     value={formData.managed}
-                    onChange={e => updateField('managed', toNonNegativeInt(e.target.value))}
+                    onFocus={e => e.target.select()}
+                    onChange={e => updateField('managed', sanitizeNumericInput(e.target.value))}
+                    onBlur={() => { if (formData.managed === '') updateField('managed', '0'); }}
                     disabled={isSaving}
                   />
                 </div>
@@ -353,9 +361,12 @@ function AddPastMetricModalContent({
                     id="past-metric-closed"
                     type="number"
                     min="0"
+                    placeholder="0"
                     className="filter-input past-metric-input"
                     value={formData.closed}
-                    onChange={e => updateField('closed', toNonNegativeInt(e.target.value))}
+                    onFocus={e => e.target.select()}
+                    onChange={e => updateField('closed', sanitizeNumericInput(e.target.value))}
+                    onBlur={() => { if (formData.closed === '') updateField('closed', '0'); }}
                     disabled={isSaving}
                   />
                 </div>
@@ -365,9 +376,12 @@ function AddPastMetricModalContent({
                     id="past-metric-techs"
                     type="number"
                     min="0"
+                    placeholder="0"
                     className="filter-input past-metric-input"
                     value={formData.technicians}
-                    onChange={e => updateField('technicians', toNonNegativeInt(e.target.value))}
+                    onFocus={e => e.target.select()}
+                    onChange={e => updateField('technicians', sanitizeNumericInput(e.target.value))}
+                    onBlur={() => { if (formData.technicians === '') updateField('technicians', '0'); }}
                     disabled={isSaving}
                   />
                 </div>
@@ -377,9 +391,12 @@ function AddPastMetricModalContent({
                     id="past-metric-transferred"
                     type="number"
                     min="0"
+                    placeholder="0"
                     className="filter-input past-metric-input"
                     value={formData.transferred}
-                    onChange={e => updateField('transferred', toNonNegativeInt(e.target.value))}
+                    onFocus={e => e.target.select()}
+                    onChange={e => updateField('transferred', sanitizeNumericInput(e.target.value))}
+                    onBlur={() => { if (formData.transferred === '') updateField('transferred', '0'); }}
                     disabled={isSaving}
                   />
                 </div>
@@ -396,8 +413,11 @@ function AddPastMetricModalContent({
                       id="past-metric-h"
                       type="number"
                       min="0"
+                      placeholder="0"
                       value={formData.h}
-                      onChange={e => updateField('h', toNonNegativeInt(e.target.value))}
+                      onFocus={e => e.target.select()}
+                      onChange={e => updateField('h', sanitizeNumericInput(e.target.value))}
+                      onBlur={() => { if (formData.h === '') updateField('h', '0'); }}
                       disabled={isSaving}
                     />
                   </div>
@@ -409,8 +429,11 @@ function AddPastMetricModalContent({
                       type="number"
                       min="0"
                       max="59"
+                      placeholder="0"
                       value={formData.m}
-                      onChange={e => updateField('m', Math.min(59, toNonNegativeInt(e.target.value)))}
+                      onFocus={e => e.target.select()}
+                      onChange={e => updateField('m', sanitizeNumericInput(e.target.value, 59))}
+                      onBlur={() => { if (formData.m === '') updateField('m', '0'); }}
                       disabled={isSaving}
                     />
                   </div>
@@ -422,8 +445,11 @@ function AddPastMetricModalContent({
                       type="number"
                       min="0"
                       max="59"
+                      placeholder="0"
                       value={formData.s}
-                      onChange={e => updateField('s', Math.min(59, toNonNegativeInt(e.target.value)))}
+                      onFocus={e => e.target.select()}
+                      onChange={e => updateField('s', sanitizeNumericInput(e.target.value, 59))}
+                      onBlur={() => { if (formData.s === '') updateField('s', '0'); }}
                       disabled={isSaving}
                     />
                   </div>
