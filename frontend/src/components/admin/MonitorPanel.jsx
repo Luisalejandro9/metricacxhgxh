@@ -3,7 +3,7 @@
  * unificado de operadores, con filtros de fecha, búsqueda y gráficos consolidados.
  */
 import React, { Suspense, lazy } from 'react';
-import { Search, RefreshCw, Activity, History, ChevronRight, UserX } from 'lucide-react';
+import { Search, RefreshCw, Activity, History, ChevronRight, UserX, CalendarPlus } from 'lucide-react';
 
 // Carga diferida del módulo de gráficos (Chart.js)
 const DashboardCharts = lazy(() => import('../dashboard/DashboardCharts'));
@@ -35,6 +35,7 @@ const DashboardCharts = lazy(() => import('../dashboard/DashboardCharts'));
  * @param {Function} props.calculateRecordBonus - Calcula el porcentaje de bono acumulado.
  * @param {string} [props.theme='dark'] - Tema visual activo ('dark' | 'light').
  * @param {string} [props.chartScopeLabel='Global'] - Etiqueta de alcance mostrada en los gráficos.
+ * @param {Function} [props.onOpenAddPastMetric] - Abre el modal para cargar datos de una fecha pasada faltante.
  */
 function MonitorPanel({
   users,
@@ -60,7 +61,8 @@ function MonitorPanel({
   chartHistory = [],
   calculateRecordBonus,
   theme = 'dark',
-  chartScopeLabel = 'Global'
+  chartScopeLabel = 'Global',
+  onOpenAddPastMetric
 }) {
   // Resolver perfiles excluidos para mostrar sus correos en el banner informativo
   const excludedUsersList = users.filter(u => excludedUserIds?.includes(u.id));
@@ -139,6 +141,29 @@ function MonitorPanel({
           >
             <RefreshCw size={15} className={isRefreshing ? 'spinning' : ''} />
           </button>
+
+          {onOpenAddPastMetric && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={onOpenAddPastMetric}
+              title="Registrar datos de una fecha pasada faltante"
+              style={{
+                height: '38px',
+                padding: '0 12px',
+                borderRadius: '8px',
+                fontSize: '11px',
+                fontWeight: '700',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              <CalendarPlus size={15} />
+              <span>Cargar fecha pasada</span>
+            </button>
+          )}
         </div>
       </div>
 

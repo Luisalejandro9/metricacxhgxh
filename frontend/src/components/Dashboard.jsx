@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback, Suspense, lazy } from 'react';
 import { supabase } from '../lib/supabase';
-import { AlertCircle, CheckCircle2, BookOpen, Activity } from 'lucide-react';
+import { AlertCircle, CheckCircle2, BookOpen, Activity, CalendarPlus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import '../App.css';
 import { STANDARDS, DEFAULT_GXH_TIERS, DEFAULT_RESOLUTION_TIERS } from '../utils/constants';
@@ -12,6 +12,7 @@ import ConfirmModal from './dashboard/modals/ConfirmModal';
 import HelpModal from './dashboard/modals/HelpModal';
 import EditTimeModal from './dashboard/modals/EditTimeModal';
 import EditRecordModal from './dashboard/modals/EditRecordModal';
+import AddPastMetricModal from './admin/modals/AddPastMetricModal';
 import DashboardSidebar from './dashboard/DashboardSidebar';
 import DashboardStats from './dashboard/DashboardStats';
 import HistoryTables from './dashboard/HistoryTables';
@@ -140,6 +141,7 @@ function Dashboard({ user, profile, setNetworkError, theme, toggleTheme }) {
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState(null);
   const [showEditRecordModal, setShowEditRecordModal] = useState(false);
+  const [showAddPastMetricModal, setShowAddPastMetricModal] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
   const [isEditingClosed, setIsEditingClosed] = useState(false);
   const [isEditingManaged, setIsEditingManaged] = useState(false);
@@ -670,6 +672,67 @@ function Dashboard({ user, profile, setNetworkError, theme, toggleTheme }) {
     setShowEditRecordModal(true);
   };
 
+  const handleAddPastMetric = async (payload) => {
+    if (!user) return;
+    if (payload.date >= getTodayDateStr()) {
+      throw new Error('Solo se permiten fechas pasadas (anteriores a hoy).');
+    }
+
+    const ownPayload = { ...payload, user_id: user.id };
+    setIsSaving(true);
+    try {
+      if (user.isDemo) {
+        const demoDataStr = localStorage.getItem(`demo_metrics_${user.id}`);
+        const demoList = demoDataStr ? JSON.parse(demoDataStr) : [];
+        if (demoList.some(item => item.date === ownPayload.date)) {
+          throw new Error('Ya existe un registro en la fecha seleccionada.');
+        }
+        const nextRow = { ...ownPayload, id: `demo-${Date.now()}` };
+        const updatedList = [nextRow, ...demoList].sort((a, b) => new Date(b.date) - new Date(a.date));
+        localStorage.setItem(`demo_metrics_${user.id}`, JSON.stringify(updatedList));
+        setHistory(updatedList);
+        const outOfMonth = searchMonth && !ownPayload.date.startsWith(searchMonth);
+        showMessage(
+          'success',
+          outOfMonth
+            ? `Registro demo del ${ownPayload.date} guardado (cambiá el filtro de mes para verlo).`
+            : `Registro demo del ${ownPayload.date} guardado correctamente.`
+        );
+        setShowAddPastMetricModal(false);
+        return;
+      }
+
+      const { error } = await supabase
+        .from('daily_metrics')
+        .insert([ownPayload])
+        .select('id')
+        .single();
+
+      if (error) {
+        if (error.code === '23505') {
+          throw new Error('Ya existe un registro para tu usuario en la fecha seleccionada.');
+        }
+        throw error;
+      }
+
+      setNetworkError(false);
+      await fetchHistory();
+      const outOfMonth = searchMonth && !ownPayload.date.startsWith(searchMonth);
+      showMessage(
+        'success',
+        outOfMonth
+          ? `Registro del ${ownPayload.date} cargado (cambiá el filtro de mes para verlo).`
+          : `Registro del ${ownPayload.date} cargado correctamente.`
+      );
+      setShowAddPastMetricModal(false);
+    } catch (error) {
+      console.error('Error al cargar fecha pasada:', error);
+      throw error;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const addManaged = () => {
     setManagedCount(prev => prev + 1);
   };
@@ -798,12 +861,34 @@ function Dashboard({ user, profile, setNetworkError, theme, toggleTheme }) {
           calculateRecordBonus={calculateRecordBonus}
         />
 
-        <section style={{ margin: '30px 0 12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 5 }}>
-            <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.08em', color: 'var(--primary-light)' }}>NIVEL 4</span>
-            <h2 style={{ margin: 0, color: 'var(--text-bright)', fontSize: 17 }}>Historial y evolución</h2>
+        <section style={{ margin: '30px 0 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '12px', flexWrap: 'wrap' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 5 }}>
+              <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.08em', color: 'var(--primary-light)' }}>NIVEL 4</span>
+              <h2 style={{ margin: 0, color: 'var(--text-bright)', fontSize: 17 }}>Historial y evolución</h2>
+            </div>
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 12 }}>Consultá tus registros anteriores, corregí datos y analizá tu evolución.</p>
           </div>
-          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 12 }}>Consultá tus registros anteriores, corregí datos y analizá tu evolución.</p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setShowAddPastMetricModal(true)}
+            title="Registrar datos de una fecha pasada faltante"
+            style={{
+              height: '36px',
+              padding: '0 14px',
+              borderRadius: '8px',
+              fontSize: '11px',
+              fontWeight: '700',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <CalendarPlus size={15} />
+            <span>Cargar fecha pasada</span>
+          </button>
         </section>
         <HistoryTables
           isLoadingHistory={isLoadingHistory}
@@ -906,6 +991,20 @@ function Dashboard({ user, profile, setNetworkError, theme, toggleTheme }) {
           }
           setIsSaving(false);
         }}
+      />
+
+      <AddPastMetricModal
+        show={showAddPastMetricModal}
+        onClose={() => setShowAddPastMetricModal(false)}
+        users={user ? [{ id: user.id, email: user.email, is_enabled: true }] : []}
+        allMetrics={history}
+        defaultUserEmail={user?.email || ''}
+        allowUserSelection={false}
+        standards={standards}
+        getStatusClass={getStatusClass}
+        calculateRecordBonus={calculateRecordBonus}
+        onSave={handleAddPastMetric}
+        isSaving={isSaving}
       />
 
       <ConfirmModal

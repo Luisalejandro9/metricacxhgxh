@@ -35,6 +35,7 @@ import ConfigPanel from './admin/ConfigPanel';
 import MonitorPanel from './admin/MonitorPanel';
 import UserDetailsModal from './admin/modals/UserDetailsModal';
 import DeleteConfirmModal from './admin/modals/DeleteConfirmModal';
+import AddPastMetricModal from './admin/modals/AddPastMetricModal';
 import NpsManagerPanel from './admin/NpsManagerPanel';
 
 /** Verifica si el usuario objetivo pertenece al grupo protegido de Administradores Totales */
@@ -178,11 +179,55 @@ function AdminDashboard({ user, profile, setNetworkError, theme, toggleTheme }) 
     targetUser: null
   });
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showAddPastMetricModal, setShowAddPastMetricModal] = useState(false);
+  const [isSavingPastMetric, setIsSavingPastMetric] = useState(false);
   const [message, setMessage] = useState({ type: null, text: '' });
 
   const showMessage = (type, text) => {
     setMessage({ type, text });
     setTimeout(() => setMessage({ type: null, text: '' }), 4000);
+  };
+
+  const handleAddPastMetric = async (payload, targetEmail) => {
+    if (payload.date >= getTodayDateStr()) {
+      throw new Error('Solo se permiten fechas pasadas (anteriores a hoy).');
+    }
+
+    setIsSavingPastMetric(true);
+    try {
+      const { data: insertedRow, error } = await supabase
+        .from('daily_metrics')
+        .insert([payload])
+        .select('*')
+        .single();
+
+      if (error) {
+        if (error.code === '23505') {
+          throw new Error('Ya existe un registro para ese operador en la fecha seleccionada.');
+        }
+        throw error;
+      }
+
+      setAllMetrics(currentMetrics => {
+        if (currentMetrics.some(m => m.id === insertedRow.id)) return currentMetrics;
+        return [...currentMetrics, insertedRow].sort((a, b) => new Date(a.date) - new Date(b.date));
+      });
+
+      const outOfRange = (startDate && payload.date < startDate) || (endDate && payload.date > endDate);
+      const label = targetEmail || 'el operador';
+      showMessage(
+        'success',
+        outOfRange
+          ? `Registro del ${payload.date} cargado para ${label} (fuera del rango filtrado actual).`
+          : `Registro del ${payload.date} cargado correctamente para ${label}.`
+      );
+      setShowAddPastMetricModal(false);
+    } catch (error) {
+      console.error('Error al cargar fecha pasada:', error);
+      throw error;
+    } finally {
+      setIsSavingPastMetric(false);
+    }
   };
 
   const handleDeleteUserData = async (targetUser) => {
@@ -345,7 +390,10 @@ function AdminDashboard({ user, profile, setNetworkError, theme, toggleTheme }) 
       .channel('admin_live_metrics')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'daily_metrics' }, (payload) => {
         setAllMetrics(currentMetrics => {
-          if (payload.eventType === 'INSERT') return [...currentMetrics, payload.new].sort((a, b) => new Date(a.date) - new Date(b.date));
+          if (payload.eventType === 'INSERT') {
+            if (currentMetrics.some(m => m.id === payload.new.id)) return currentMetrics;
+            return [...currentMetrics, payload.new].sort((a, b) => new Date(a.date) - new Date(b.date));
+          }
           if (payload.eventType === 'UPDATE') return currentMetrics.map(m => m.id === payload.new.id ? payload.new : m);
           if (payload.eventType === 'DELETE') {
             return currentMetrics.filter(m => m.id !== payload.old.id);
@@ -994,6 +1042,7 @@ function AdminDashboard({ user, profile, setNetworkError, theme, toggleTheme }) 
             calculateRecordBonus={calculateRecordBonus}
             theme={theme}
             chartScopeLabel={selectedUserEmail === 'all' ? 'Global' : selectedUserEmail}
+            onOpenAddPastMetric={() => setShowAddPastMetricModal(true)}
           />
         )}
       </main>
@@ -1008,6 +1057,19 @@ function AdminDashboard({ user, profile, setNetworkError, theme, toggleTheme }) 
         onClearDataClick={(u) => setDeleteConfirmModal({ show: true, targetUser: u, mode: 'clear' })}
         onDeleteClick={(u) => setDeleteConfirmModal({ show: true, targetUser: u, mode: 'delete' })}
         onBanClick={(u) => setDeleteConfirmModal({ show: true, targetUser: u, mode: u.is_enabled ? 'ban' : 'unban' })}
+      />
+
+      <AddPastMetricModal
+        show={showAddPastMetricModal}
+        onClose={() => setShowAddPastMetricModal(false)}
+        users={users}
+        allMetrics={allMetrics}
+        defaultUserEmail={selectedUserEmail !== 'all' ? selectedUserEmail : ''}
+        standards={standards}
+        getStatusClass={getStatusClass}
+        calculateRecordBonus={calculateRecordBonus}
+        onSave={handleAddPastMetric}
+        isSaving={isSavingPastMetric}
       />
 
       {roleConfirmUser && (
